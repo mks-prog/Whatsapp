@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bewerbung als Fahrer – WhatsApp-Schnellbewerbung</title>
+  <style>
+    /* ==========================================================================
+       Design-Tokens & Basis-Layout (Mobile-First, ohne externe Abhängigkeiten)
+       ========================================================================== */
+    :root {
+      --wa-green: #25D366;
+      --wa-green-hover: #20bd5a;
+      --wa-teal: #128C7E;
+      --wa-teal-dark: #0e6f64;
+      --wa-bubble-bg: #dcf8c6;
+      --bg-page: #f0f2f5;
+      --bg-card: #ffffff;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --text-light: #6b7280;
+      --border-default: #d1d5db;
+      --border-focus: #128C7E;
+      --error-color: #dc2626;
+      --error-bg: #fef2f2;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px rgba(17, 24, 39, 0.08), 0 2px 8px rgba(17, 24, 39, 0.04);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Seiten-Container: zentriert auf allen Displaygrößen */
+    .page-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 32px;
+    }
+
+    /* Hauptkarte */
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      border: 1px solid rgba(17, 24, 39, 0.05);
+    }
+
+    /* ==========================================================================
+       Header-Bereich im seriösen WhatsApp-Stil
+       ========================================================================== */
+    .card-header {
+      background: linear-gradient(135deg, var(--wa-teal) 0%, var(--wa-teal-dark) 100%);
+      color: #ffffff;
+      padding: 26px 22px 24px;
+      position: relative;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .header-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+    }
+
+    .card-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .card-header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       Formular-Styling
+       ========================================================================== */
+    .card-body {
+      padding: 24px 22px 22px;
+    }
+
+    .required-legend {
+      margin: 0 0 18px;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .required-star {
+      color: var(--error-color);
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Ab Tablet/größeren Smartphones Vorname & Nachname nebeneinander */
+    @media (min-width: 500px) {
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .card-header {
+        padding: 28px 28px 26px;
+      }
+      .card-body {
+        padding: 28px 28px 24px;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .optional-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-light);
+    }
+
+    /* Schriftgröße 16px verhindert ungewolltes Zoomen in iOS Safari */
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.45;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(18, 140, 126, 0.16);
+    }
+
+    /* Fehlerzustand für Eingabefelder */
+    .form-group.has-error input,
+    .form-group.has-error textarea {
+      border-color: var(--error-color);
+      background-color: var(--error-bg);
+    }
+
+    .form-group.has-error input:focus,
+    .form-group.has-error textarea:focus {
+      box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.15);
+    }
+
+    .error-message {
+      display: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--error-color);
+      margin-top: 2px;
+    }
+
+    .form-group.has-error .error-message {
+      display: block;
+    }
+
+    /* ==========================================================================
+       Auswahl-Chips (Führerscheinklassen) & Ja/Nein-Buttons (P-Schein)
+       ========================================================================== */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 390px) {
+      .chip-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .chip-option {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .chip-option input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .chip-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 6px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .chip-option:hover .chip-label {
+      border-color: var(--wa-teal);
+      background-color: #f4fbfa;
+    }
+
+    .chip-option input:focus-visible + .chip-label {
+      box-shadow: 0 0 0 3.5px rgba(18, 140, 126, 0.22);
+      border-color: var(--wa-teal);
+    }
+
+    .chip-option input:checked + .chip-label {
+      background-color: var(--wa-teal);
+      border-color: var(--wa-teal);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(18, 140, 126, 0.24);
+    }
+
+    .form-group.has-error .chip-label,
+    .form-group.has-error .radio-btn-label {
+      border-color: var(--error-color);
+      background-color: var(--error-bg);
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radio-option {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .radio-option input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .radio-btn-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 14px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .radio-option:hover .radio-btn-label {
+      border-color: var(--wa-teal);
+      background-color: #f4fbfa;
+    }
+
+    .radio-option input:focus-visible + .radio-btn-label {
+      box-shadow: 0 0 0 3.5px rgba(18, 140, 126, 0.22);
+      border-color: var(--wa-teal);
+    }
+
+    .radio-option input:checked + .radio-btn-label {
+      background-color: var(--wa-teal);
+      border-color: var(--wa-teal);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(18, 140, 126, 0.24);
+    }
+
+    /* Live-Vorschau-Box direkt im Formular */
+    .live-preview-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+    }
+
+    .live-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .live-preview-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--wa-teal-dark);
+    }
+
+    .live-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--wa-teal-dark);
+      background-color: #e6f4f1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .live-preview-box .message-preview {
+      margin-bottom: 0;
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================================================
+       Haupt-Button (WhatsApp-Grün) & Datenschutz-Hinweis
+       ========================================================================== */
+    .submit-section {
+      margin-top: 22px;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--wa-green);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 1.04rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.32);
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-whatsapp:hover {
+      background-color: var(--wa-green-hover);
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.38);
+    }
+
+    .btn-whatsapp:active {
+      transform: scale(0.985);
+    }
+
+    .btn-whatsapp svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .privacy-note {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.45;
+    }
+
+    .privacy-note svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--wa-teal);
+    }
+
+    /* ==========================================================================
+       Bestätigungs-Banner & Fallback-Link (bei Popup-Blockern / iFrames)
+       ========================================================================== */
+    .result-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-md);
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .result-banner.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--wa-teal-dark);
+    }
+
+    .result-subtitle {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .preview-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--wa-teal-dark);
+      margin-bottom: 6px;
+    }
+
+    /* WhatsApp-Chatblase als Nachrichtenvorschau */
+    .message-preview {
+      background-color: var(--wa-bubble-bg);
+      border: 1px solid #c5e8a9;
+      border-radius: 12px 12px 4px 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-open-wa {
+      background-color: var(--wa-teal);
+      box-shadow: 0 4px 12px rgba(18, 140, 126, 0.26);
+    }
+
+    .btn-open-wa:hover {
+      background-color: var(--wa-teal-dark);
+      box-shadow: 0 6px 16px rgba(18, 140, 126, 0.34);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: var(--wa-teal-dark);
+      font-weight: 600;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* ==========================================================================
+       Footer & Einklappbare Test-Zielnummer
+       ========================================================================== */
+    .card-footer {
+      background-color: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      padding: 14px 22px 18px;
+      text-align: center;
+    }
+
+    .toggle-config-btn {
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .toggle-config-btn:hover {
+      color: var(--wa-teal);
+    }
+
+    .config-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius-md);
+      text-align: left;
+    }
+
+    .config-panel.open {
+      display: block;
+    }
+
+    .config-panel p {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .config-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .config-input-row input {
+      flex: 1 1 180px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .btn-save-number {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      background-color: var(--wa-teal);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save-number:hover {
+      background-color: var(--wa-teal-dark);
+    }
+
+    .config-status {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--wa-teal-dark);
+      min-height: 18px;
+    }
+
+    .config-status.error {
+      color: var(--error-color);
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrapper">
+    <section class="card" aria-labelledby="form-title">
+      <!-- Kopfbereich -->
+      <header class="card-header">
+        <div class="header-top">
+          <div class="header-icon" aria-hidden="true">
+            <!-- WhatsApp-Symbol (Inline SVG) -->
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.598 4.525 1.734 6.494L3 29l6.678-1.75A12.94 12.94 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-1.99 0-3.938-.534-5.636-1.544l-.404-.24-3.963 1.038 1.058-3.864-.263-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.765-10.62 10.622-10.62 2.838 0 5.505 1.106 7.51 3.112a10.55 10.55 0 0 1 3.11 7.508c0 5.856-4.765 10.62-10.62 10.62zm5.826-7.954c-.319-.16-1.888-.932-2.18-1.038-.293-.107-.506-.16-.718.16-.213.319-.825 1.038-1.011 1.251-.186.213-.373.24-.692.08-.319-.16-1.347-.497-2.566-1.584-.948-.846-1.589-1.89-1.775-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.373.479-.559.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.559-.08-.16-.718-1.73-.984-2.369-.259-.622-.523-.538-.718-.548l-.612-.011c-.213 0-.559.08-.852.399-.293.319-1.118 1.092-1.118 2.662 0 1.57 1.144 3.088 1.304 3.301.16.213 2.252 3.438 5.455 4.821.762.329 1.356.526 1.82.673.765.243 1.461.209 2.011.127.614-.092 1.888-.772 2.154-1.518.266-.745.266-1.384.186-1.518-.08-.133-.293-.213-.612-.373z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="form-title">Bewerbung als Fahrer</h1>
+          </div>
+        </div>
+        <p>Fülle kurz deine Daten aus – deine Bewerbung wird direkt für WhatsApp vorbereitet.</p>
+      </header>
+
+      <!-- Formularbereich -->
+      <div class="card-body">
+        <p class="required-legend">Felder mit <span class="required-star">*</span> sind Pflichtfelder.</p>
+
+        <form id="bewerbungsFormular" novalidate>
+          <div class="form-grid">
+            <!-- Vorname & Nachname -->
+            <div class="form-row-2">
+              <div class="form-group" data-field="vorname">
+                <label for="vorname">
+                  <span>Vorname <span class="required-star" aria-hidden="true">*</span></span>
+                </label>
+                <input
+                  type="text"
+                  id="vorname"
+                  name="vorname"
+                  autocomplete="given-name"
+                  placeholder="z. B. Max"
+                  required
+                />
+                <span class="error-message" id="error-vorname" role="alert">Bitte gib deinen Vornamen ein.</span>
+              </div>
+
+              <div class="form-group" data-field="nachname">
+                <label for="nachname">
+                  <span>Nachname <span class="required-star" aria-hidden="true">*</span></span>
+                </label>
+                <input
+                  type="text"
+                  id="nachname"
+                  name="nachname"
+                  autocomplete="family-name"
+                  placeholder="z. B. Mustermann"
+                  required
+                />
+                <span class="error-message" id="error-nachname" role="alert">Bitte gib deinen Nachnamen ein.</span>
+              </div>
+            </div>
+
+            <!-- Straße & Hausnummer -->
+            <div class="form-group" data-field="strasse">
+              <label for="strasse">
+                <span>Straße &amp; Hausnummer <span class="required-star" aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="text"
+                id="strasse"
+                name="strasse"
+                autocomplete="street-address"
+                placeholder="z. B. Musterstraße 12"
+                required
+              />
+              <span class="error-message" id="error-strasse" role="alert">Bitte gib deine Straße und Hausnummer ein.</span>
+            </div>
+
+            <!-- PLZ & Ort -->
+            <div class="form-group" data-field="plzOrt">
+              <label for="plzOrt">
+                <span>PLZ &amp; Ort <span class="required-star" aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="text"
+                id="plzOrt"
+                name="plzOrt"
+                autocomplete="postal-code"
+                placeholder="z. B. 47226 Duisburg"
+                required
+              />
+              <span class="error-message" id="error-plzOrt" role="alert">Bitte gib deine Postleitzahl und deinen Wohnort ein.</span>
+            </div>
+
+            <!-- Telefonnummer -->
+            <div class="form-group" data-field="telefon">
+              <label for="telefon">
+                <span>Telefonnummer <span class="required-star" aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="tel"
+                id="telefon"
+                name="telefon"
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="z. B. 0170 1234567"
+                required
+              />
+              <span class="error-message" id="error-telefon" role="alert">Bitte gib eine gültige Telefonnummer ein.</span>
+            </div>
+
+            <!-- E-Mail-Adresse -->
+            <div class="form-group" data-field="email">
+              <label for="email">
+                <span>E-Mail-Adresse <span class="required-star" aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                inputmode="email"
+                placeholder="z. B. max@beispiel.de"
+                required
+              />
+              <span class="error-message" id="error-email" role="alert">Bitte gib eine gültige E-Mail-Adresse ein.</span>
+            </div>
+
+            <!-- Führerscheinklassen (Mehrfachauswahl als Chips) -->
+            <div class="form-group" data-field="fuehrerschein">
+              <label id="label-fuehrerschein">
+                <span>Führerscheinklassen <span class="required-star" aria-hidden="true">*</span></span>
+                <span class="optional-tag">Mehrfachauswahl</span>
+              </label>
+              <div class="chip-grid" role="group" aria-labelledby="label-fuehrerschein">
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="B" />
+                  <span class="chip-label">B</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="BE" />
+                  <span class="chip-label">BE</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="C1" />
+                  <span class="chip-label">C1</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="C1E" />
+                  <span class="chip-label">C1E</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="C" />
+                  <span class="chip-label">C</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="CE" />
+                  <span class="chip-label">CE</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="D1" />
+                  <span class="chip-label">D1</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="D1E" />
+                  <span class="chip-label">D1E</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="D" />
+                  <span class="chip-label">D</span>
+                </label>
+                <label class="chip-option">
+                  <input type="checkbox" name="fuehrerschein" value="DE" />
+                  <span class="chip-label">DE</span>
+                </label>
+              </div>
+              <span class="error-message" id="error-fuehrerschein" role="alert">Bitte wähle mindestens eine Führerscheinklasse aus.</span>
+            </div>
+
+            <!-- Personenbeförderungsschein / P-Schein (Pflichtfeld Ja / Nein) -->
+            <div class="form-group" data-field="pschein">
+              <label id="label-pschein">
+                <span>Personenbeförderungsschein (P-Schein) <span class="required-star" aria-hidden="true">*</span></span>
+              </label>
+              <div class="radio-grid" role="radiogroup" aria-labelledby="label-pschein">
+                <label class="radio-option">
+                  <input type="radio" name="pschein" value="Ja" />
+                  <span class="radio-btn-label">✓ Ja, vorhanden</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="pschein" value="Nein" />
+                  <span class="radio-btn-label">✕ Nein</span>
+                </label>
+              </div>
+              <span class="error-message" id="error-pschein" role="alert">Bitte wähle aus, ob ein P-Schein vorhanden ist.</span>
+            </div>
+
+            <!-- Optionales Feld: Bemerkungen / möglicher Starttermin -->
+            <div class="form-group" data-field="nachricht">
+              <label for="nachricht">
+                <span>Bemerkungen / möglicher Starttermin</span>
+                <span class="optional-tag">Optional</span>
+              </label>
+              <textarea
+                id="nachricht"
+                name="nachricht"
+                placeholder="z. B. Sofort verfügbar, Erfahrung im Nah-/Fernverkehr oder Personenbeförderung..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Live-Vorschau der WhatsApp-Nachricht -->
+          <div class="live-preview-box" aria-live="polite">
+            <div class="live-preview-header">
+              <span class="live-preview-title">Live-Vorschau deiner WhatsApp-Nachricht</span>
+              <span class="live-badge">Automatisch</span>
+            </div>
+            <div id="liveMessagePreview" class="message-preview"></div>
+          </div>
+
+          <!-- Absenden-Button & Datenschutz-Hinweis -->
+          <div class="submit-section">
+            <button type="submit" class="btn-whatsapp">
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.598 4.525 1.734 6.494L3 29l6.678-1.75A12.94 12.94 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-1.99 0-3.938-.534-5.636-1.544l-.404-.24-3.963 1.038 1.058-3.864-.263-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.765-10.62 10.622-10.62 2.838 0 5.505 1.106 7.51 3.112a10.55 10.55 0 0 1 3.11 7.508c0 5.856-4.765 10.62-10.62 10.62zm5.826-7.954c-.319-.16-1.888-.932-2.18-1.038-.293-.107-.506-.16-.718.16-.213.319-.825 1.038-1.011 1.251-.186.213-.373.24-.692.08-.319-.16-1.347-.497-2.566-1.584-.948-.846-1.589-1.89-1.775-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.373.479-.559.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.559-.08-.16-.718-1.73-.984-2.369-.259-.622-.523-.538-.718-.548l-.612-.011c-.213 0-.559.08-.852.399-.293.319-1.118 1.092-1.118 2.662 0 1.57 1.144 3.088 1.304 3.301.16.213 2.252 3.438 5.455 4.821.762.329 1.356.526 1.82.673.765.243 1.461.209 2.011.127.614-.092 1.888-.772 2.154-1.518.266-.745.266-1.384.186-1.518-.08-.133-.293-.213-.612-.373z"/>
+              </svg>
+              <span>Jetzt über WhatsApp bewerben</span>
+            </button>
+
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>
+                Hinweis: Es werden keine Daten auf einem Server gespeichert. Beim Klick öffnet sich deine WhatsApp-App mit der ausgefüllten Nachricht – dort nur noch auf Senden tippen.
+              </span>
+            </div>
+          </div>
+        </form>
+
+        <!-- Bestätigungs-Banner & zuverlässiger Fallback-Button -->
+        <div id="resultBanner" class="result-banner" aria-live="polite">
+          <h2 class="result-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Deine WhatsApp-Bewerbung ist bereit!
+          </h2>
+          <p class="result-subtitle">
+            Falls sich WhatsApp nicht automatisch geöffnet hat, tippe einfach auf den Button unten:
+          </p>
+
+          <div class="preview-label">Nachrichtenvorschau</div>
+          <div id="messagePreview" class="message-preview"></div>
+
+          <div class="result-actions">
+            <a
+              id="directWhatsAppLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-whatsapp btn-open-wa"
+            >
+              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.598 4.525 1.734 6.494L3 29l6.678-1.75A12.94 12.94 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-1.99 0-3.938-.534-5.636-1.544l-.404-.24-3.963 1.038 1.058-3.864-.263-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.765-10.62 10.622-10.62 2.838 0 5.505 1.106 7.51 3.112a10.55 10.55 0 0 1 3.11 7.508c0 5.856-4.765 10.62-10.62 10.62zm5.826-7.954c-.319-.16-1.888-.932-2.18-1.038-.293-.107-.506-.16-.718.16-.213.319-.825 1.038-1.011 1.251-.186.213-.373.24-.692.08-.319-.16-1.347-.497-2.566-1.584-.948-.846-1.589-1.89-1.775-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.373.479-.559.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.559-.08-.16-.718-1.73-.984-2.369-.259-.622-.523-.538-.718-.548l-.612-.011c-.213 0-.559.08-.852.399-.293.319-1.118 1.092-1.118 2.662 0 1.57 1.144 3.088 1.304 3.301.16.213 2.252 3.438 5.455 4.821.762.329 1.356.526 1.82.673.765.243 1.461.209 2.011.127.614-.092 1.888-.772 2.154-1.518.266-.745.266-1.384.186-1.518-.08-.133-.293-.213-.612-.373z"/>
+              </svg>
+              <span>Jetzt in WhatsApp öffnen</span>
+            </a>
+
+            <button type="button" id="copyMessageBtn" class="btn-secondary">
+              Nachricht in Zwischenablage kopieren
+            </button>
+            <div id="copyFeedback" class="copy-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer mit einklappbarer Zielnummer-Konfiguration zum Testen -->
+      <footer class="card-footer">
+        <button
+          type="button"
+          id="toggleConfigBtn"
+          class="toggle-config-btn"
+          aria-expanded="false"
+          aria-controls="configPanel"
+        >
+          Zielnummer zum Testen ändern
+        </button>
+
+        <div id="configPanel" class="config-panel">
+          <p>
+            Aktive Zielnummer für WhatsApp (Format mit Ländervorwahl, ohne + und ohne führende 0, z.&nbsp;B. <strong>491701234567</strong>):
+          </p>
+          <div class="config-input-row">
+            <input
+              type="tel"
+              id="testNumberInput"
+              inputmode="numeric"
+              placeholder="491701234567"
+              aria-label="WhatsApp Zielnummer zum Testen"
+            />
+            <button type="button" id="saveNumberBtn" class="btn-save-number">
+              Übernehmen
+            </button>
+          </div>
+          <div id="configStatus" class="config-status" aria-live="polite"></div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // KONFIGURATION: ZIELNUMMER FÜR EINGEHENDE BEWERBUNGEN
+    // =========================================================================
+    const WHATSAPP_NUMMER = "491701234567"; // HIER EIGENE NUMMER EINTRAGEN (mit 49, ohne + und ohne führende 0)
+
+    (function () {
+      "use strict";
+
+      // Lokaler Zustand für die aktive Zielnummer (Standardwert: WHATSAPP_NUMMER)
+      const STORAGE_KEY = "fahrer_bewerbung_test_nummer";
+      let aktiveZielnummer = WHATSAPP_NUMMER;
+      let letzterNachrichtentext = "";
+
+      // DOM-Elemente referenzieren
+      const form = document.getElementById("bewerbungsFormular");
+      const liveMessagePreview = document.getElementById("liveMessagePreview");
+      const resultBanner = document.getElementById("resultBanner");
+      const messagePreview = document.getElementById("messagePreview");
+      const directWhatsAppLink = document.getElementById("directWhatsAppLink");
+      const copyMessageBtn = document.getElementById("copyMessageBtn");
+      const copyFeedback = document.getElementById("copyFeedback");
+
+      const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+      const configPanel = document.getElementById("configPanel");
+      const testNumberInput = document.getElementById("testNumberInput");
+      const saveNumberBtn = document.getElementById("saveNumberBtn");
+      const configStatus = document.getElementById("configStatus");
+
+      // Gespeicherte Testnummer sicher aus localStorage laden (falls verfügbar)
+      try {
+        const gespeichert = window.localStorage.getItem(STORAGE_KEY);
+        if (gespeichert && /^\d{8,15}$/.test(gespeichert)) {
+          aktiveZielnummer = gespeichert;
+        }
+      } catch (err) {
+        // Fallback: lokaler Zustand bleibt bei WHATSAPP_NUMMER
+      }
+
+      testNumberInput.value = aktiveZielnummer;
+
+      /**
+       * Bereinigt eine eingegebene Telefonnummer für wa.me:
+       * Entfernt Leerzeichen/Sonderzeichen, wandelt führende "00" oder "0" (DE) um.
+       */
+      function bereinigeWhatsAppNummer(rohNummer) {
+        let sauber = String(rohNummer || "").trim().replace(/[\s\-/().+]/g, "");
+        if (sauber.startsWith("00")) {
+          sauber = sauber.slice(2);
+        } else if (sauber.startsWith("0")) {
+          sauber = "49" + sauber.slice(1);
+        }
+        return sauber.replace(/\D/g, "");
+      }
+
+      /**
+       * Escaped HTML-Sonderzeichen sicher für die Vorschau und hebt WhatsApp-Fettdruck (*...*) hervor.
+       */
+      function formatiereVorschauHTML(text) {
+        const escaped = text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+
+        return escaped.replace(/\*([^*]+)\*/g, "<strong>$1</strong>");
+      }
+
+      /**
+       * Setzt oder entfernt den Fehlerzustand für ein bestimmtes Formularfeld.
+       */
+      function setzeFeldFehler(feldName, istFehler, fehlermeldung) {
+        const gruppe = form.querySelector('.form-group[data-field="' + feldName + '"]');
+        const errorSpan = document.getElementById("error-" + feldName);
+        if (!gruppe) return;
+
+        if (istFehler) {
+          gruppe.classList.add("has-error");
+          if (errorSpan && fehlermeldung) {
+            errorSpan.textContent = fehlermeldung;
+          }
+        } else {
+          gruppe.classList.remove("has-error");
+        }
+      }
+
+      /**
+       * Validiert alle Pflichtfelder und gibt true zurück, wenn alles korrekt ist.
+       */
+      function validiereFormular() {
+        let istGueltig = true;
+        let erstesFehlerFeld = null;
+
+        const vornameEl = document.getElementById("vorname");
+        const nachnameEl = document.getElementById("nachname");
+        const strasseEl = document.getElementById("strasse");
+        const plzOrtEl = document.getElementById("plzOrt");
+        const telefonEl = document.getElementById("telefon");
+        const emailEl = document.getElementById("email");
+
+        const pruefePflicht = function (el, feldName, meldung) {
+          const wert = el.value.trim();
+          if (!wert) {
+            setzeFeldFehler(feldName, true, meldung);
+            if (!erstesFehlerFeld) erstesFehlerFeld = el;
+            istGueltig = false;
+            return false;
+          }
+          setzeFeldFehler(feldName, false);
+          return true;
+        };
+
+        pruefePflicht(vornameEl, "vorname", "Bitte gib deinen Vornamen ein.");
+        pruefePflicht(nachnameEl, "nachname", "Bitte gib deinen Nachnamen ein.");
+        pruefePflicht(strasseEl, "strasse", "Bitte gib deine Straße und Hausnummer ein.");
+        pruefePflicht(plzOrtEl, "plzOrt", "Bitte gib deine Postleitzahl und deinen Wohnort ein.");
+
+        // Telefonnummer prüfen (mindestens 6 Ziffern, erlaubte Telefonzeichen)
+        const telWert = telefonEl.value.trim();
+        const telZiffern = telWert.replace(/\D/g, "");
+        if (!telWert) {
+          setzeFeldFehler("telefon", true, "Bitte gib deine Telefonnummer ein.");
+          if (!erstesFehlerFeld) erstesFehlerFeld = telefonEl;
+          istGueltig = false;
+        } else if (telZiffern.length < 6 || !/^[+\d\s\-/()]+$/.test(telWert)) {
+          setzeFeldFehler("telefon", true, "Bitte gib eine gültige Telefonnummer ein (mind. 6 Ziffern).");
+          if (!erstesFehlerFeld) erstesFehlerFeld = telefonEl;
+          istGueltig = false;
+        } else {
+          setzeFeldFehler("telefon", false);
+        }
+
+        // E-Mail-Adresse prüfen
+        const emailWert = emailEl.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailWert) {
+          setzeFeldFehler("email", true, "Bitte gib deine E-Mail-Adresse ein.");
+          if (!erstesFehlerFeld) erstesFehlerFeld = emailEl;
+          istGueltig = false;
+        } else if (!emailRegex.test(emailWert)) {
+          setzeFeldFehler("email", true, "Bitte gib eine gültige E-Mail-Adresse ein (z. B. name@domain.de).");
+          if (!erstesFehlerFeld) erstesFehlerFeld = emailEl;
+          istGueltig = false;
+        } else {
+          setzeFeldFehler("email", false);
+        }
+
+        // Führerscheinklassen prüfen (mindestens eine Checkbox muss ausgewählt sein)
+        const gewaehlteKlassen = form.querySelectorAll('input[name="fuehrerschein"]:checked');
+        const ersteKlasseInput = form.querySelector('input[name="fuehrerschein"]');
+        if (gewaehlteKlassen.length === 0) {
+          setzeFeldFehler("fuehrerschein", true, "Bitte wähle mindestens eine Führerscheinklasse aus.");
+          if (!erstesFehlerFeld && ersteKlasseInput) erstesFehlerFeld = ersteKlasseInput;
+          istGueltig = false;
+        } else {
+          setzeFeldFehler("fuehrerschein", false);
+        }
+
+        // P-Schein prüfen (Ja oder Nein muss ausgewählt sein)
+        const pscheinAuswahl = form.querySelector('input[name="pschein"]:checked');
+        const ersterPscheinInput = form.querySelector('input[name="pschein"]');
+        if (!pscheinAuswahl) {
+          setzeFeldFehler("pschein", true, "Bitte wähle aus, ob ein P-Schein vorhanden ist.");
+          if (!erstesFehlerFeld && ersterPscheinInput) erstesFehlerFeld = ersterPscheinInput;
+          istGueltig = false;
+        } else {
+          setzeFeldFehler("pschein", false);
+        }
+
+        if (erstesFehlerFeld) {
+          erstesFehlerFeld.focus();
+        }
+
+        return istGueltig;
+      }
+
+      /**
+       * Erstellt den sauber formatierten WhatsApp-Bewerbungstext.
+       * @param {boolean} mitPlatzhaltern - Zeigt Platzhalter für die Live-Vorschau an, solange Felder leer sind.
+       */
+      function erstelleWhatsAppText(mitPlatzhaltern) {
+        const vorname = document.getElementById("vorname").value.trim();
+        const nachname = document.getElementById("nachname").value.trim();
+        const strasse = document.getElementById("strasse").value.trim();
+        const plzOrt = document.getElementById("plzOrt").value.trim();
+        const telefon = document.getElementById("telefon").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const nachricht = document.getElementById("nachricht").value.trim();
+
+        const klassenListe = Array.from(
+          form.querySelectorAll('input[name="fuehrerschein"]:checked')
+        ).map(function (cb) {
+          return cb.value;
+        });
+
+        const pscheinInput = form.querySelector('input[name="pschein"]:checked');
+        const pscheinWert = pscheinInput ? pscheinInput.value : "";
+
+        const adresseKombiniert = [strasse, plzOrt].filter(Boolean).join(", ");
+
+        const zeilen = [
+          "Hallo, ich möchte mich gerne auf die Stelle als Fahrer bewerben.",
+          "",
+          "*Vorname:* " + (vorname || (mitPlatzhaltern ? "—" : "")),
+          "*Nachname:* " + (nachname || (mitPlatzhaltern ? "—" : "")),
+          "*Adresse:* " + (adresseKombiniert || (mitPlatzhaltern ? "—" : "")),
+          "*Telefon:* " + (telefon || (mitPlatzhaltern ? "—" : "")),
+          "*E-Mail:* " + (email || (mitPlatzhaltern ? "—" : "")),
+          "*Führerscheinklassen:* " + (klassenListe.length ? klassenListe.join(", ") : (mitPlatzhaltern ? "—" : "")),
+          "*P-Schein vorhanden:* " + (pscheinWert || (mitPlatzhaltern ? "—" : ""))
+        ];
+
+        if (nachricht) {
+          zeilen.push("*Bemerkung / Starttermin:* " + nachricht);
+        }
+
+        return zeilen.join("\n");
+      }
+
+      /**
+       * Aktualisiert die Live-Vorschau im Formular bei jeder Eingabe.
+       */
+      function aktualisiereLiveVorschau() {
+        if (!liveMessagePreview) return;
+        const vorschauText = erstelleWhatsAppText(true);
+        liveMessagePreview.innerHTML = formatiereVorschauHTML(vorschauText);
+      }
+
+      // Live-Fehlerentfernung & Live-Vorschau bei jeder Änderung
+      form.querySelectorAll("input, textarea").forEach(function (el) {
+        const eventName = (el.type === "checkbox" || el.type === "radio") ? "change" : "input";
+        el.addEventListener(eventName, function () {
+          const gruppe = el.closest(".form-group");
+          if (gruppe && gruppe.classList.contains("has-error")) {
+            gruppe.classList.remove("has-error");
+          }
+          aktualisiereLiveVorschau();
+        });
+      });
+
+      // Initiale Live-Vorschau beim Laden der Seite füllen
+      aktualisiereLiveVorschau();
+          const kopiert = document.execCommand("copy");
+          document.body.removeChild(tempArea);
+
+          copyFeedback.textContent = kopiert
+            ? "Nachricht kopiert! Du kannst sie jetzt direkt in WhatsApp einfügen."
+            : "Kopieren nicht möglich – bitte markiere den Text oben manuell.";
+        } catch (err) {
+          copyFeedback.textContent = "Kopieren nicht möglich – bitte nutze den WhatsApp-Button oben.";
+        }
+      });
+
+      // Einklappbare Zielnummer-Einstellung im Footer
+      toggleConfigBtn.addEventListener("click", function () {
+        const istOffen = configPanel.classList.toggle("open");
+        toggleConfigBtn.setAttribute("aria-expanded", String(istOffen));
+        configStatus.textContent = "";
+        configStatus.classList.remove("error");
+      });
+
+      saveNumberBtn.addEventListener("click", function () {
+        const bereinigt = bereinigeWhatsAppNummer(testNumberInput.value);
+
+        if (!bereinigt || bereinigt.length < 8 || bereinigt.length > 15) {
+          configStatus.textContent = "Bitte eine gültige Nummer mit Ländervorwahl eingeben (z. B. 491701234567).";
+          configStatus.classList.add("error");
+          return;
+        }
+
+        aktiveZielnummer = bereinigt;
+        testNumberInput.value = bereinigt;
+
+        try {
+          window.localStorage.setItem(STORAGE_KEY, bereinigt);
+        } catch (err) {
+          // Nur im Speicher aktiv
+        }
+
+        configStatus.classList.remove("error");
+        configStatus.textContent = "Gespeichert: Neue Test-Zielnummer ist " + bereinigt + ".";
+
+        // Falls das Bestätigungs-Banner bereits offen ist, Link direkt aktualisieren
+        if (resultBanner.classList.contains("visible") && letzterNachrichtentext) {
+          const neuerLink = "https://wa.me/" + bereinigt + "?text=" + encodeURIComponent(letzterNachrichtentext);
+          directWhatsAppLink.setAttribute("href", neuerLink);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
